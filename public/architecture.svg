@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 910" width="1360" height="910" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+  <title>TestimonialSpace – Full Architecture &amp; Workflow (Light Theme)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#db2777"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#059669"/>
+    </marker>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .zone { fill: #f1f5f9; stroke: #e2e8f0; stroke-width: 1; }
+      .box { fill: #ffffff; stroke-width: 1.8; filter: url(#card-shadow); }
+      .user { stroke: #2563eb; }
+      .web { stroke: #7c3aed; }
+      .agent { stroke: #db2777; }
+      .llm { stroke: #e11d48; }
+      .api { stroke: #059669; }
+      .quota { stroke: #0d9488; }
+      .embed { stroke: #0284c7; }
+      .svc { stroke: #d97706; }
+
+      .title-main { fill: #0f172a; font-size: 22px; font-weight: 700; text-anchor: middle; }
+      .subtitle-main { fill: #64748b; font-size: 12.5px; text-anchor: middle; }
+      .h { fill: #475569; font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-anchor: middle; }
+      .t { fill: #0f172a; font-size: 13.5px; font-weight: 700; text-anchor: middle; }
+      .s { fill: #475569; font-size: 11px; text-anchor: middle; }
+      .code { fill: #334155; font-family: Consolas, Menlo, monospace; font-size: 10.5px; text-anchor: middle; }
+      .l { fill: #475569; font-size: 10.5px; font-weight: 600; text-anchor: middle; }
+
+      .flow { stroke: #64748b; stroke-width: 1.7; fill: none; stroke-dasharray: 6 5; animation: dash 1s linear infinite; }
+      .flow-pink { stroke: #db2777; stroke-width: 1.8; fill: none; stroke-dasharray: 6 5; animation: dash 1s linear infinite; }
+      .flow-emerald { stroke: #059669; stroke-width: 1.8; fill: none; stroke-dasharray: 6 5; animation: dash 1s linear infinite; }
+      .solid { stroke: #94a3b8; stroke-width: 1.4; fill: none; }
+      @keyframes dash { to { stroke-dashoffset: -11; } }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="1360" height="910" rx="18"/>
+
+  <!-- Header -->
+  <text x="680" y="38" class="title-main">TestimonialSpace · Full Project Architecture &amp; Workflow</text>
+  <text x="680" y="59" class="subtitle-main">Next.js 15 Frontend · AI Function-Calling Agent · Express &amp; MongoDB Backend · Clerk Auth &amp; Stripe Billing</text>
+
+  <!-- Column Zones -->
+  <rect class="zone" x="20" y="76" width="246" height="812" rx="12"/>
+  <rect class="zone" x="305" y="76" width="340" height="812" rx="12"/>
+  <rect class="zone" x="705" y="76" width="320" height="712" rx="12"/>
+  <rect class="zone" x="1088" y="76" width="252" height="812" rx="12"/>
+
+  <!-- Column Headers -->
+  <text x="143" y="98" class="h">1. USERS &amp; SITES</text>
+  <text x="475" y="98" class="h">2. NEXT.JS 15 · AI AGENT</text>
+  <text x="865" y="98" class="h">3. EXPRESS BACKEND (Vercel)</text>
+  <text x="1214" y="98" class="h">4. DATA &amp; PAYMENTS</text>
+
+  <!-- ==================== COLUMN 1: USERS & SITES ==================== -->
+  <rect class="box user" x="32" y="116" width="222" height="72" rx="10"/>
+  <text x="143" y="140" class="t">Customer</text>
+  <text x="143" y="158" class="s">Opens shareable review link</text>
+  <text x="143" y="174" class="s">Submits photo, 1–5★ &amp; review</text>
+
+  <rect class="box user" x="32" y="224" width="222" height="86" rx="10"/>
+  <text x="143" y="248" class="t">Admin / Space Owner</text>
+  <text x="143" y="266" class="s">Creates orgs &amp; curates favorites</text>
+  <text x="143" y="282" class="s">Chats with AI Agent to run tasks</text>
+  <text x="143" y="298" class="s">Upgrades plans &amp; copies embeds</text>
+
+  <rect class="box svc" x="32" y="352" width="222" height="84" rx="10"/>
+  <text x="143" y="376" class="t">Clerk Authentication</text>
+  <text x="143" y="394" class="code">/sign-in · /sign-up · middleware.ts</text>
+  <text x="143" y="410" class="s">Binds verified server currentUser()</text>
+  <text x="143" y="426" class="s">Prevents cross-admin spoofing</text>
+
+  <rect class="box embed" x="32" y="694" width="222" height="86" rx="10"/>
+  <text x="143" y="718" class="t">External Website</text>
+  <text x="143" y="736" class="code">&lt;div id="testimonial" theme=...&gt;</text>
+  <text x="143" y="752" class="s">Renders live curated testimonials</text>
+  <text x="143" y="768" class="s">Hides watermark on Standard/Pro</text>
+
+  <!-- ==================== COLUMN 2: NEXT.JS 15 & AI AGENT ==================== -->
+  <rect class="box web" x="320" y="116" width="310" height="72" rx="10"/>
+  <text x="475" y="140" class="t">Public Collection Form</text>
+  <text x="475" y="158" class="code">/collection-form/[admin]/[org]</text>
+  <text x="475" y="174" class="s">Logo/initials fallback · handles 403 limit</text>
+
+  <rect class="box web" x="320" y="216" width="310" height="100" rx="10"/>
+  <text x="475" y="240" class="t">Dashboard, Orgs &amp; Studio</text>
+  <text x="475" y="258" class="code">/dashboard · /create-organization</text>
+  <text x="475" y="274" class="code">/organization/[name] · /embed · /settings</text>
+  <text x="475" y="290" class="s">Analytics charts · plan usage bar</text>
+  <text x="475" y="306" class="s">Auto-refreshes on "ts-agent-mutated"</text>
+
+  <rect class="box agent" x="320" y="340" width="310" height="96" rx="10"/>
+  <text x="475" y="364" class="t">Floating AI Agent UI (AgentChat)</text>
+  <text x="475" y="382" class="s">Page-aware drawer + per-user history</text>
+  <text x="475" y="398" class="s">Cards: Review Link · Best 5 · Embed Script</text>
+  <text x="475" y="414" class="s">Analytics Bars · 2-Step Delete Confirm</text>
+  <text x="475" y="429" class="s">Upgrade CTA card on quota 403</text>
+
+  <rect class="box agent" x="320" y="460" width="310" height="96" rx="10"/>
+  <text x="475" y="484" class="t">Agent Orchestrator (/api/agent)</text>
+  <text x="475" y="502" class="s">Verifies Clerk identity · 6-turn tool loop</text>
+  <text x="475" y="518" class="s">11 tools: create/update org, curate best 5,</text>
+  <text x="475" y="534" class="s">embed script, analytics &amp; gated delete</text>
+  <text x="475" y="549" class="s">Auto-fallback to legacy routes on 404</text>
+
+  <rect class="box llm" x="320" y="580" width="310" height="90" rx="10"/>
+  <text x="475" y="604" class="t">3-Tier LLM Fallback Chain</text>
+  <text x="475" y="622" class="s">1. OpenRouter (openrouter/free · 25s)</text>
+  <text x="475" y="638" class="s">2. Gemini (gemini-2.5-flash · thoughtSig)</text>
+  <text x="475" y="654" class="s">3. Local Ollama (llama3.2:latest · 45s)</text>
+
+  <rect class="box embed" x="320" y="694" width="310" height="86" rx="10"/>
+  <text x="475" y="718" class="t">Static Embed Widgets (public/*.js)</text>
+  <text x="475" y="736" class="code">grid · autoscroll · topthree · slider</text>
+  <text x="475" y="752" class="s">Supports light &amp; dark Tailwind themes</text>
+  <text x="475" y="768" class="s">Checks X-Remove-Watermark header</text>
+
+  <rect class="box web" x="320" y="802" width="310" height="72" rx="10"/>
+  <text x="475" y="826" class="t">Stripe Checkout &amp; Verify APIs</text>
+  <text x="475" y="844" class="code">POST /api/standard ($6) · /api/pro ($12)</text>
+  <text x="475" y="860" class="code">GET /api/verify-session · /success · /cancel</text>
+
+  <!-- ==================== COLUMN 3: EXPRESS BACKEND ==================== -->
+  <rect class="box api" x="720" y="116" width="290" height="88" rx="10"/>
+  <text x="865" y="140" class="t">Express Gateway &amp; DB Middleware</text>
+  <text x="865" y="158" class="s">CORS allowlist + X-Remove-Watermark</text>
+  <text x="865" y="174" class="s">Cached connectDB() (5s fast-fail, no buff.)</text>
+  <text x="865" y="190" class="s">Zod input validation · GET /api/health</text>
+
+  <rect class="box api" x="720" y="226" width="290" height="214" rx="10"/>
+  <text x="865" y="250" class="t">REST &amp; Agent APIs (router.js)</text>
+  <text x="865" y="272" class="code">POST/GET/PATCH/DEL /api/organization</text>
+  <text x="865" y="292" class="code">POST /api/addtextuser · /api/addvideouser</text>
+  <text x="865" y="312" class="code">GET /api/alluser · /api/admin-organization</text>
+  <text x="865" y="332" class="code">POST /api/favorite · /bulk-favorite</text>
+  <text x="865" y="352" class="code">GET /api/agent-summary · /api/avgrating</text>
+  <text x="865" y="372" class="code">GET /api/rating-distribution · /last5</text>
+  <text x="865" y="392" class="code">POST /api/check-subscription &amp; update</text>
+  <text x="865" y="412" class="code">POST /api/check-session (replay guard)</text>
+  <text x="865" y="430" class="code">POST /api/delete/testimonial</text>
+
+  <rect class="box quota" x="720" y="462" width="290" height="146" rx="10"/>
+  <text x="865" y="486" class="t">Subscription Plan Quota Engine</text>
+  <text x="865" y="508" class="s">Free ($0): max 1 org · 50 reviews · Watermark ON</text>
+  <text x="865" y="528" class="s">Standard ($6/mo): max 3 orgs · ∞ · Removed</text>
+  <text x="865" y="548" class="s">Pro ($12/mo): ∞ orgs · ∞ reviews · All features</text>
+  <text x="865" y="570" class="s">Auto-downgrades expired endDate → Free</text>
+  <text x="865" y="590" class="s">Returns 403 limit error on quota exceed</text>
+
+  <rect class="box embed" x="720" y="694" width="290" height="86" rx="10"/>
+  <text x="865" y="718" class="t">Public Embed Feed Endpoint</text>
+  <text x="865" y="736" class="code">GET /api/favorite?admin=...&amp;org=...</text>
+  <text x="865" y="752" class="s">Returns favorite: true reviews only</text>
+  <text x="865" y="768" class="s">Sets X-Remove-Watermark: true|false</text>
+
+  <!-- ==================== COLUMN 4: DATA & PAYMENTS ==================== -->
+  <rect class="box svc" x="1102" y="216" width="224" height="196" rx="10"/>
+  <text x="1214" y="242" class="t">MongoDB Atlas</text>
+  <text x="1214" y="264" class="s">Collections (database.js):</text>
+  <text x="1214" y="286" class="code">Organization</text>
+  <text x="1214" y="302" class="s">admin · name · logo · title · message</text>
+  <text x="1214" y="324" class="code">User (Testimonials)</text>
+  <text x="1214" y="340" class="s">name · email · photo · text · star · fav</text>
+  <text x="1214" y="362" class="code">Subscription</text>
+  <text x="1214" y="378" class="s">plan · status · dates · paymentHistory</text>
+  <text x="1214" y="398" class="code">Seeder: backend/seed_novatech.js</text>
+
+  <rect class="box svc" x="1102" y="794" width="224" height="84" rx="10"/>
+  <text x="1214" y="818" class="t">Stripe Payments</text>
+  <text x="1214" y="836" class="s">Hosted Checkout ($6 / $12)</text>
+  <text x="1214" y="852" class="s">Validates session_id &amp; metadata</text>
+  <text x="1214" y="868" class="s">Triggers DB subscription update</text>
+
+  <!-- ==================== FLOW ARROWS ==================== -->
+  <!-- Customer -> Collection Form -> Express -->
+  <path class="flow" d="M 254 152 H 318" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 630 152 H 718" marker-end="url(#arrow)"/>
+  <text x="674" y="144" class="l">save review</text>
+
+  <!-- Admin <-> Dashboard -->
+  <path class="flow" d="M 254 256 H 318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Admin -> AgentChat -->
+  <path class="flow-pink" d="M 254 292 H 292 V 388 H 318" marker-end="url(#arrow-pink)"/>
+  <text x="288" y="284" class="l">prompt</text>
+
+  <!-- Admin <-> Clerk -->
+  <path class="flow" d="M 143 310 V 350" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Clerk -> Agent API (verified server identity) -->
+  <path class="flow" d="M 254 396 H 274 V 508 H 318" marker-end="url(#arrow)"/>
+  <text x="296" y="499" class="l">auth</text>
+
+  <!-- Dashboard <-> Express REST APIs -->
+  <path class="flow-emerald" d="M 630 266 H 718" marker-start="url(#arrow-emerald)" marker-end="url(#arrow-emerald)"/>
+  <text x="674" y="258" class="l">CRUD</text>
+
+  <!-- AgentChat <-> Agent API -->
+  <path class="flow-pink" d="M 475 436 V 458" marker-start="url(#arrow-pink)" marker-end="url(#arrow-pink)"/>
+
+  <!-- Agent API <-> LLM Fallback Chain -->
+  <path class="flow-pink" d="M 475 556 V 578" marker-start="url(#arrow-pink)" marker-end="url(#arrow-pink)"/>
+
+  <!-- Agent API <-> Express REST APIs -->
+  <path class="flow-pink" d="M 630 508 H 674 V 355 H 718" marker-start="url(#arrow-pink)" marker-end="url(#arrow-pink)"/>
+  <text x="675" y="440" class="l">11 tools</text>
+
+  <!-- AgentChat -> Dashboard (live refresh cue) -->
+  <path class="solid" d="M 320 356 H 308 V 298 H 318" marker-end="url(#arrow)"/>
+
+  <!-- Express Gateway <-> Core APIs <-> Plan Quotas -->
+  <path class="solid" d="M 865 204 V 224" marker-end="url(#arrow)"/>
+  <path class="solid" d="M 865 440 V 460" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Express Core APIs <-> MongoDB Atlas -->
+  <path class="flow-emerald" d="M 1010 314 H 1100" marker-start="url(#arrow-emerald)" marker-end="url(#arrow-emerald)"/>
+  <text x="1055" y="304" class="l">Mongoose</text>
+
+  <!-- Public Embed Feed <-> MongoDB Atlas (right corridor down to y=737) -->
+  <path class="flow-emerald" d="M 1010 737 H 1055 V 365 H 1100" marker-start="url(#arrow-emerald)" marker-end="url(#arrow-emerald)"/>
+
+  <!-- External Website <-> Embed Widgets <-> Express Public Embed Feed -->
+  <path class="flow" d="M 254 737 H 318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="286" y="728" class="l">embed</text>
+  <path class="flow" d="M 630 737 H 718" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="674" y="728" class="l">fetch fav</text>
+
+  <!-- Admin -> Stripe Checkout Routes (outer-left clean margin) -->
+  <path class="flow" d="M 32 275 H 11 V 838 H 318" marker-end="url(#arrow)"/>
+  <text x="165" y="829" class="l">upgrade plan ($6 / $12)</text>
+
+  <!-- Stripe Checkout API <-> Stripe Payments -->
+  <path class="flow" d="M 630 838 H 1100" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="865" y="830" class="l">checkout session &amp; verification</text>
+
+  <!-- Stripe Payment success updates Subscription -> MongoDB / Express -->
+  <path class="flow-emerald" d="M 1214 794 V 414" marker-end="url(#arrow-emerald)"/>
+  <text x="1172" y="610" class="l">update plan</text>
+</svg>
