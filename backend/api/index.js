@@ -1,6 +1,6 @@
 const express = require("express");
 const path = require("path");
-const bodyParser = require("body-parser");  
+const bodyParser = require("body-parser");
 const cors = require("cors");
 const { connectDB } = require(path.resolve(__dirname, "../database/database"));
 
@@ -9,8 +9,8 @@ const app = express();
 const allowedOrigins = [
   "https://testimonialspace.vercel.app",
   "https://www.testimonialspace.vercel.app",
-  "http://localhost:3000",
-  "http://localhost:3001",
+  "https://testimonialspace.vercel.app",
+  "https://testimonialspace-63bp.vercel.app",
 ];
 
 // CORS configuration supporting production, localhost, and embeds

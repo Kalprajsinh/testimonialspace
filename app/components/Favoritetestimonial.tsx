@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import axios from 'axios';
 import { useUser } from '@clerk/nextjs';
@@ -24,18 +24,37 @@ function Favoritetestimonial() {
   const [loading, setLoading] = useState<boolean>(true);
   const { user } = useUser();
 
-  useEffect(() => {
-    async function alltestimonial() {
+  const adminIdentity =
+    user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress;
+
+  const fetchFavorites = useCallback(async () => {
+    if (!adminIdentity || !params.organame) return;
+    try {
       const respons = await axios.get(`${BACKEND_URL}/api/favorite`, {
-        params: { admin: user?.fullName, organizationName: decodeURIComponent(params.organame), }
+        params: {
+          admin: adminIdentity,
+          organizationName: decodeURIComponent(params.organame),
+        }
       });
       setalltestimonial(respons.data);
+    } finally {
       setLoading(false);
     }
+  }, [adminIdentity, params.organame]);
 
-    alltestimonial();
+  useEffect(() => {
+    fetchFavorites();
+  }, [fetchFavorites]);
 
-  }, [user?.fullName, params.organame]);
+  useEffect(() => {
+    const handleAgentMutation = () => {
+      fetchFavorites();
+    };
+    window.addEventListener("ts-agent-mutated", handleAgentMutation);
+    return () => {
+      window.removeEventListener("ts-agent-mutated", handleAgentMutation);
+    };
+  }, [fetchFavorites]);
 
   const handleDelete = (email: string) => {
     setalltestimonial(prev =>
@@ -100,17 +119,33 @@ function Favoritetestimonialtwo() {
 
   const { user } = useUser();
 
+  const adminIdentity =
+    user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress;
+
+  const fetchFavorites = useCallback(async () => {
+    if (!adminIdentity || !params.organame) return;
+    const respons = await axios.get(`${BACKEND_URL}/api/favorite`, {
+      params: {
+        admin: adminIdentity,
+        organizationName: decodeURIComponent(params.organame),
+      }
+    });
+    setalltestimonial(respons.data);
+  }, [adminIdentity, params.organame]);
+
   useEffect(() => {
-    async function alltestimonial() {
-      const respons = await axios.get(`${BACKEND_URL}/api/favorite`, {
-        params: { admin: user?.fullName, organizationName: params.organame }
-      });
-      setalltestimonial(respons.data);
-    }
+    fetchFavorites();
+  }, [fetchFavorites]);
 
-    alltestimonial();
-
-  }, [user?.fullName, params.organame]);
+  useEffect(() => {
+    const handleAgentMutation = () => {
+      fetchFavorites();
+    };
+    window.addEventListener("ts-agent-mutated", handleAgentMutation);
+    return () => {
+      window.removeEventListener("ts-agent-mutated", handleAgentMutation);
+    };
+  }, [fetchFavorites]);
 
   if (alltestimonial.length === 0) return null; // Return null if no testimonials are available
 

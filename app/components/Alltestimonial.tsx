@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import axios from 'axios';
 import { useUser } from '@clerk/nextjs';
@@ -24,28 +24,39 @@ function Alltestimonial() {
   const { user } = useUser();
   const [loading, setLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    async function fetchAllTestimonials() {
-      try {
-        const response = await axios.get(`${BACKEND_URL}/api/alluser`, {
-          params: {
-            admin: user?.fullName,
-            organizationName: decodeURIComponent(params.organame),
-          },
-        });
-        setAlltestimonial(response.data);
-      } catch (error) {
-        console.error("Error fetching testimonials:", error);
-      }
-      finally {
-        setLoading(false);
-      }
-    }
+  const adminIdentity =
+    user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress;
 
-    if (user?.fullName && params.organame) {
-      fetchAllTestimonials();
+  const fetchAllTestimonials = useCallback(async () => {
+    if (!adminIdentity || !params.organame) return;
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/alluser`, {
+        params: {
+          admin: adminIdentity,
+          organizationName: decodeURIComponent(params.organame),
+        },
+      });
+      setAlltestimonial(response.data);
+    } catch (error) {
+      console.error("Error fetching testimonials:", error);
+    } finally {
+      setLoading(false);
     }
-  }, [user?.fullName, params.organame]);
+  }, [adminIdentity, params.organame]);
+
+  useEffect(() => {
+    fetchAllTestimonials();
+  }, [fetchAllTestimonials]);
+
+  useEffect(() => {
+    const handleAgentMutation = () => {
+      fetchAllTestimonials();
+    };
+    window.addEventListener("ts-agent-mutated", handleAgentMutation);
+    return () => {
+      window.removeEventListener("ts-agent-mutated", handleAgentMutation);
+    };
+  }, [fetchAllTestimonials]);
 
   const handleDelete = (email: string) => {
     setAlltestimonial(prev =>

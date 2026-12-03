@@ -1,0 +1,106 @@
+Create an organization called NovaTech and give me a review link
+NovaTech is ready! Here's your review collection link to share with customers:
+
+**Review Link:** https://testimonialspace.vercel.app/collection-form/Rana%20Kalpraj/NovaTech
+
+- **Form Title:** Share your experience with NovaTech
+- **Welcome Prompt:** We would love to hear your honest feedback about NovaTech!
+- **Embed Page:** https://testimonialspace.vercel.app/embed/NovaTech
+
+Want me to customize the title/prompt or generate an embed snippet for your website?
+create_organization: Created 'NovaTech'
+Organization Created
+NovaTech
+https://testimonialspace.vercel.app/collection-form/Rana%20Kalpraj/NovaTech
+Copy Link
+Open Form
+Embed Setup
+via openrouter
+can you add some good, avg review on it
+I can't manually add testimonials—those come from real customers submitting reviews through your collection link:
+
+**https://testimonialspace.vercel.app/collection-form/Rana%20Kalpraj/NovaTech**
+
+You have a few options to populate it:
+1. **Test it yourself** – open the link and submit a review as a "customer"
+2. **Share with colleagues/friends** – have them leave genuine feedback
+3. **Send to real customers** – that's the intended workflow
+
+Once you have some testimonials, I can help you:
+- Pick the best ones for your website embed
+- Generate the embed code (grid, slider, autoscroll, etc.)
+- View analytics on ratings distribution
+
+Want me to generate an embed snippet now (it'll show empty until reviews arrive), or do you have other questions?
+
+Filter my best 5 testimonials, auto-select them for embed, and give me the script
+Done — I’ve selected your best 5 testimonials and generated the embed script.
+
+**Top 5 selected (all 5-star):**
+- Karen Little — Quick delivery and excellent customer support.
+- Marijana Roux — Great staff and smooth purchasing experience!
+- William Nielsen — Amazing experience! Will definitely shop again.
+- Stacy Phillips — Very professional team and reliable service.
+- Adelen Rørstad — Excellent quality at reasonable prices!
+
+**Embed script (Grid layout, Light theme):**
+```html
+<div id="testimonial" admin="Rana Kalpraj" organization="NovaTech" theme="light"></div>
+<script src="https://testimonialspace.vercel.app/grid.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+```
+
+**Note:** You’re on the Free plan, so a watermark will appear on the embed. You can upgrade on Pricing/Settings to remove it.
+get_testimonials: Read 26 review(s) from NovaTech
+select_testimonials_for_embed: Featured 5 review(s) for 'NovaTech'
+generate_embed_script: Generated light grid embed (5 reviews)
+Auto-Selected for Embed (5)
+NovaTech
+Marijana Roux
+5
+“Great staff and smooth purchasing experience!”
+
+Karen Little
+5
+“Quick delivery and excellent customer support.”
+
+William Nielsen
+5
+“Amazing experience! Will definitely shop again.”
+
+Stacy Phillips
+5
+“Very professional team and reliable service.”
+
+Adelen Rørstad
+5
+“Excellent quality at reasonable prices!”
+
+Website Embed Script
+NovaTech
+Grid
+Auto Scroll
+Top Three
+Slider
+Theme: Light
+<div id="testimonial" admin="Rana Kalpraj" organization="NovaTech" theme="light"></div>
+<script src="https://testimonialspace.vercel.app/grid.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+Featured reviews: 5
+Watermark: On (Free)
+Copy Script
+Open Embed Page
+via openrouter
+create new organization EvolveTech
+You hit the **PLAN_LIMIT_REACHED** error: your Free plan only allows **1 organization**. Since you just created `NovaTech` earlier (or another), adding `EvolveTech` exceeds that limit.
+
+**Options:**
+1. Upgrade your plan → **Standard ($6/mo)** or **Pro ($12/mo)** to unlock more organizations.
+2. Use an existing organization for now.
+
+Just let me know how you'd like to proceed!
+create_organization: Plan quota limit reached
+Free plan is limited to 1 organization. Please upgrade your plan to create more.
+
+Upgrade Plan
+via openrouter

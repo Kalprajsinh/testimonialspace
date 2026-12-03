@@ -6,6 +6,7 @@ import {
 } from '@clerk/nextjs'
 import { dark } from '@clerk/themes'
 import Header from "./components/Header";
+import AgentChat from "./components/AgentChat";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,6 +39,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >   <Header />
             {children}
+            <AgentChat />
       </body>
     </html>
     </ClerkProvider>

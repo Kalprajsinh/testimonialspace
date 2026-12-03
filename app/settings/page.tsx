@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { loadStripe } from '@stripe/stripe-js';
-import { BACKEND_URL } from "@/lib/config";
+import { BACKEND_URL, getLogoSrc } from "@/lib/config";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -51,34 +51,44 @@ export default function SettingsPage() {
     setSidebarOpen((prev) => !prev);
   };
 
-  useEffect(() => {
-    async function loadData() {
-      if (!user) return;
-      try {
-        const safeFullname = user.fullName || user.username || user.primaryEmailAddress?.emailAddress?.split('@')[0] || "User";
-        const [orgRes, subRes] = await Promise.all([
-          axios.get(`${BACKEND_URL}/api/admin-organization`, {
-            params: { admin: user.fullName || user.username || user.primaryEmailAddress?.emailAddress },
-          }),
-          axios.post(`${BACKEND_URL}/api/check-subscription`, {
-            userId: user.id,
-            fullname: safeFullname,
-            email: user.primaryEmailAddress?.emailAddress,
-          }),
-        ]);
-        setOrganizations(orgRes.data);
-        if (subRes.data) {
-          setSubscription(subRes.data);
-        }
-      } catch (err) {
-        console.error("Error fetching settings data:", err);
-      } finally {
-        setLoading(false);
+  const loadData = useCallback(async () => {
+    if (!user) return;
+    try {
+      const safeFullname = user.fullName || user.username || user.primaryEmailAddress?.emailAddress?.split('@')[0] || "User";
+      const [orgRes, subRes] = await Promise.all([
+        axios.get(`${BACKEND_URL}/api/admin-organization`, {
+          params: { admin: user.fullName || user.username || user.primaryEmailAddress?.emailAddress },
+        }),
+        axios.post(`${BACKEND_URL}/api/check-subscription`, {
+          userId: user.id,
+          fullname: safeFullname,
+          email: user.primaryEmailAddress?.emailAddress,
+        }),
+      ]);
+      setOrganizations(orgRes.data);
+      if (subRes.data) {
+        setSubscription(subRes.data);
       }
+    } catch (err) {
+      console.error("Error fetching settings data:", err);
+    } finally {
+      setLoading(false);
     }
-
-    loadData();
   }, [user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    const handleAgentMutation = () => {
+      loadData();
+    };
+    window.addEventListener("ts-agent-mutated", handleAgentMutation);
+    return () => {
+      window.removeEventListener("ts-agent-mutated", handleAgentMutation);
+    };
+  }, [loadData]);
 
   const handleUpgrade = async (planType: 'standard' | 'pro') => {
     try {
@@ -307,9 +317,9 @@ export default function SettingsPage() {
                       <h3 className="text-lg font-semibold">{org.name}</h3>
                       <p className="text-sm text-zinc-400">{org.title}</p>
                     </div>
-                    {org.logo ? (
+                    {getLogoSrc(org.logo) ? (
                       <Image
-                        src={`data:image/png;base64,${org.logo}`}
+                        src={getLogoSrc(org.logo)!}
                         className="w-10 h-10 rounded-full object-cover"
                         alt="Logo"
                         width={40}

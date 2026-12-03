@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Heart, Star } from 'lucide-react';
 import Image from 'next/image';
@@ -25,6 +25,10 @@ interface TestimonialCardProps {
 
 function Testimonialhorizontal({ index, testimonial, onDelete }: TestimonialCardProps) {
   const [fav, setFav] = useState<boolean>(testimonial.favorite);
+
+  useEffect(() => {
+    setFav(testimonial.favorite);
+  }, [testimonial.favorite]);
 
   async function deleteTestimonial() {
     try {

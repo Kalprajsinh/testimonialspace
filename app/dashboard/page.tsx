@@ -15,11 +15,11 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useUser } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from 'next/link';
 import Testimonialcard from "../components/Testimonialcard";
 import Image from 'next/image';
-import { BACKEND_URL } from "@/lib/config";
+import { BACKEND_URL, getLogoSrc } from "@/lib/config";
 
 interface Rating {
   star: number;
@@ -84,38 +84,48 @@ export default function Dashboard() {
     };
   }, []);
 
-  useEffect(() => {
-    async function fetchData() {
-      if (!user) return;
-      try {
-        const [organizationsResponse, testimonialsResponse, avgRatingResponse, ratingDistributionResponse, last5TestimonialsResponse] = await Promise.all([
-          axios.get(`${BACKEND_URL}/api/admin-organization`, { params: { admin: user?.fullName } }),
-          axios.get(`${BACKEND_URL}/api/admin-Testimonials`, { params: { admin: user?.fullName } }),
-          axios.get(`${BACKEND_URL}/api/avgrating`, { params: { admin: user?.fullName } }),
-          axios.get(`${BACKEND_URL}/api/rating-distribution`, { params: { admin: user?.fullName } }),
-          axios.get(`${BACKEND_URL}/api/last5testimonials`, { params: { admin: user?.fullName } }),
-        ]);
+  const fetchData = useCallback(async () => {
+    if (!user) return;
+    try {
+      const [organizationsResponse, testimonialsResponse, avgRatingResponse, ratingDistributionResponse, last5TestimonialsResponse] = await Promise.all([
+        axios.get(`${BACKEND_URL}/api/admin-organization`, { params: { admin: user?.fullName } }),
+        axios.get(`${BACKEND_URL}/api/admin-Testimonials`, { params: { admin: user?.fullName } }),
+        axios.get(`${BACKEND_URL}/api/avgrating`, { params: { admin: user?.fullName } }),
+        axios.get(`${BACKEND_URL}/api/rating-distribution`, { params: { admin: user?.fullName } }),
+        axios.get(`${BACKEND_URL}/api/last5testimonials`, { params: { admin: user?.fullName } }),
+      ]);
 
-        setOrganization(organizationsResponse.data);
-        setTotalOrganization(organizationsResponse.data.length);
+      setOrganization(organizationsResponse.data);
+      setTotalOrganization(organizationsResponse.data.length);
 
-        setTotalTestimonials(testimonialsResponse.data);
+      setTotalTestimonials(testimonialsResponse.data);
 
-        if (avgRatingResponse.data != null) {
-          setavgrating(avgRatingResponse.data.toFixed(2));
-        }
-
-        setRatingData(ratingDistributionResponse.data);
-        setlast5testimonial(last5TestimonialsResponse.data);
-      } catch (err) {
-        console.error("Error fetching data:", err);
-      } finally {
-        setLoading(false);
+      if (avgRatingResponse.data != null) {
+        setavgrating(avgRatingResponse.data.toFixed(2));
       }
-    }
 
+      setRatingData(ratingDistributionResponse.data);
+      setlast5testimonial(last5TestimonialsResponse.data);
+    } catch (err) {
+      console.error("Error fetching data:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
     fetchData();
-  }, [user?.fullName, user]);
+  }, [fetchData]);
+
+  useEffect(() => {
+    const handleAgentMutation = () => {
+      fetchData();
+    };
+    window.addEventListener("ts-agent-mutated", handleAgentMutation);
+    return () => {
+      window.removeEventListener("ts-agent-mutated", handleAgentMutation);
+    };
+  }, [fetchData]);
 
   useEffect(() => {
     const checkSubscription = async () => {
@@ -381,13 +391,19 @@ export default function Dashboard() {
                       <h3 className="text-lg font-semibold">{org.name}</h3>
                       <p className="text-sm text-muted-foreground">{org.title}</p>
                     </div>
-                    <Image
-                      src={`data:image/png;base64,${org.logo}`}
-                      alt="Organization Logo"
-                      className="w-10 h-10 rounded-full"
-                      width={5}
-                      height={5}
-                    />
+                    {getLogoSrc(org.logo) ? (
+                      <Image
+                        src={getLogoSrc(org.logo)!}
+                        alt="Organization Logo"
+                        className="w-10 h-10 rounded-full object-cover"
+                        width={40}
+                        height={40}
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-semibold text-zinc-300">
+                        {org.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-4 text-sm mt-4">
                     {/* <div>

@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import axios from "axios";
 import { Star } from "lucide-react";
 import Image from 'next/image';
-import { BACKEND_URL } from "@/lib/config";
+import { BACKEND_URL, getLogoSrc } from "@/lib/config";
 
 interface OrganizationData {
   _id: string;
@@ -89,14 +89,20 @@ function Collectionform() {
 
   if (!Organization) return <div className="pt-20 text-center text-gray-700">Loading...</div>;
 
-  const logoSrc = `data:image/jpeg;base64,${Organization.logo}`;
+  const logoSrc = getLogoSrc(Organization.logo);
 
   return (
     <div className="min-h-screen bg-white pt-24 px-4">
       <div className=" max-w-2xl mx-auto bg-white border border-gray-200 p-6 rounded-xl shadow-md">
         <div className="max-w-xl mx-auto text-center">
-          <Image src={logoSrc} alt="Organization Logo" width={5}
-            height={5} className="mx-auto w-24 h-24 object-cover rounded-full" />
+          {logoSrc ? (
+            <Image src={logoSrc} alt="Organization Logo" width={96}
+              height={96} className="mx-auto w-24 h-24 object-cover rounded-full" />
+          ) : (
+            <div className="mx-auto w-24 h-24 rounded-full bg-blue-600 text-white flex items-center justify-center text-2xl font-bold shadow">
+              {Organization.name.slice(0, 2).toUpperCase()}
+            </div>
+          )}
           <h1 className="text-3xl font-bold mt-4 text-gray-900">{Organization.title}</h1>
           <p className="text-gray-600 mt-2">{Organization.message}</p>
         </div>

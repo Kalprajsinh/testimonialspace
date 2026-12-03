@@ -12,6 +12,7 @@
   "dependencies": {
     "@clerk/nextjs": "^6.12.4",
     "@clerk/themes": "^2.2.20",
+    "@google/genai": "^3.7.0",
     "@stripe/stripe-js": "^7.1.0",
     "axios": "^1.8.3",
     "lucide-react": "^0.479.0",

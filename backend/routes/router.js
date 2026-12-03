@@ -1,16 +1,37 @@
 const express = require("express");
 const router = express.Router();
 const { User, Organization, Subscription } = require("../database/database");
-const { Organizationdata, userdatatext, userdatavideo } = require("../zod/zod");
+const {
+    Organizationdata,
+    organizationUpdateSchema,
+    bulkFavoriteSchema,
+    userdatatext,
+    userdatavideo
+} = require("../zod/zod");
+
+const PLAN_LIMITS = {
+    Free: { maxOrganizations: 1, maxTestimonials: 50, removeWatermark: false },
+    standard: { maxOrganizations: 3, maxTestimonials: null, removeWatermark: true },
+    pro: { maxOrganizations: null, maxTestimonials: null, removeWatermark: true }
+};
+
+const getEffectivePlan = (subscription) => {
+    if (!subscription) return 'Free';
+    if (subscription.plan !== 'Free' && subscription.endDate && new Date(subscription.endDate) < new Date()) {
+        return 'Free';
+    }
+    return subscription.plan || 'Free';
+};
 
 // Helper to look up subscription for an admin (by email, fullname, or userId)
-const getAdminSubscription = async (adminIdentifier) => {
-  if (!adminIdentifier) return null;
+const getAdminSubscription = async (...identifiers) => {
+  const validIds = identifiers.filter(Boolean);
+  if (validIds.length === 0) return null;
   return await Subscription.findOne({
     $or: [
-      { email: adminIdentifier },
-      { fullname: adminIdentifier },
-      { userId: adminIdentifier }
+      { email: { $in: validIds } },
+      { fullname: { $in: validIds } },
+      { userId: { $in: validIds } }
     ]
   });
 };
@@ -21,14 +42,16 @@ router.get("/", (req, res) => {
 
 router.post("/api/organization", async (req, res) => {
     try {
-        const { admin, name, logo, title, message } = req.body;
+        const { admin, email, userId, name, title, message } = req.body;
+        const logo = req.body.logo || "";
 
-        const data = Organizationdata.safeParse(req.body);
+        const data = Organizationdata.safeParse({ ...req.body, logo });
         if (!data.success) {
-            return res.status(400).send(data.error.issues);
+            return res.status(400).json({ error: "Invalid organization data", issues: data.error.issues });
         }
 
-        const existingOrganization = await Organization.findOne({ admin,name });
+        const trimmedName = name.trim();
+        const existingOrganization = await Organization.findOne({ admin, name: trimmedName });
         if (existingOrganization) {
             return res.status(400).send("Organization already exists");
         }
@@ -37,8 +60,8 @@ router.post("/api/organization", async (req, res) => {
         // Free: max 1
         // Standard: max 3
         // Pro: unlimited
-        const subscription = await getAdminSubscription(admin);
-        const plan = subscription ? subscription.plan : 'Free';
+        const subscription = await getAdminSubscription(email, admin, userId);
+        const plan = getEffectivePlan(subscription);
         const orgCount = await Organization.countDocuments({ admin });
 
         if (plan === 'Free' && orgCount >= 1) {
@@ -52,7 +75,7 @@ router.post("/api/organization", async (req, res) => {
             });
         }
 
-        const orga = new Organization({ admin, name, logo, title, message });
+        const orga = new Organization({ admin, name: trimmedName, logo, title: title.trim(), message: message.trim() });
         await orga.save();
         res.status(200).send("Organization created");
     } catch (err) {
@@ -101,7 +124,7 @@ router.post("/api/addtextuser", async (req, res) => {
 
         // Testimonial limit enforcement (Free: 50 testimonials total)
         const subscription = await getAdminSubscription(admin);
-        const plan = subscription ? subscription.plan : 'Free';
+        const plan = getEffectivePlan(subscription);
         if (plan === 'Free') {
             const testimonialCount = await User.countDocuments({ admin });
             if (testimonialCount >= 50) {
@@ -150,7 +173,7 @@ router.post("/api/addtextuser", async (req, res) => {
        
        // Testimonial limit enforcement (Free: 50 testimonials total)
        const subscription = await getAdminSubscription(admin);
-       const plan = subscription ? subscription.plan : 'Free';
+       const plan = getEffectivePlan(subscription);
        if (plan === 'Free') {
            const testimonialCount = await User.countDocuments({ admin });
            if (testimonialCount >= 50) {
@@ -217,7 +240,7 @@ router.get("/api/favorite", async (req, res) => {
 
         // Watermark check: Free plan has watermark, Standard & Pro have watermark removed
         const subscription = await getAdminSubscription(admin);
-        const plan = subscription ? subscription.plan : 'Free';
+        const plan = getEffectivePlan(subscription);
         const removeWatermark = (plan === 'standard' || plan === 'pro');
 
         res.set("Access-Control-Expose-Headers", "X-Remove-Watermark");
@@ -573,6 +596,118 @@ router.post("/api/update-subscription", async (req, res) => {
     console.error("Error updating subscription:", err);
     res.status(500).json({ error: "Failed to update subscription", details: err.message });
   }
+});
+
+router.patch("/api/organization", async (req, res) => {
+    try {
+        const parsed = organizationUpdateSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: "Invalid update payload", issues: parsed.error.issues });
+        }
+
+        const { admin, name, title, message, logo } = parsed.data;
+        const updates = {};
+        if (title !== undefined) updates.title = title.trim();
+        if (message !== undefined) updates.message = message.trim();
+        if (logo !== undefined) updates.logo = logo;
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: "No update fields provided" });
+        }
+
+        const updatedOrg = await Organization.findOneAndUpdate(
+            { admin, name },
+            { $set: updates },
+            { new: true }
+        );
+
+        if (!updatedOrg) {
+            return res.status(404).json({ error: "Organization not found" });
+        }
+
+        res.status(200).json(updatedOrg);
+    } catch (err) {
+        res.status(500).json({ error: err.message || "Failed to update organization" });
+    }
+});
+
+router.post("/api/testimonials/bulk-favorite", async (req, res) => {
+    try {
+        const parsed = bulkFavoriteSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: "Invalid bulk favorite payload", issues: parsed.error.issues });
+        }
+
+        const { admin, organizationName, selectedEmails, replaceExisting } = parsed.data;
+
+        const org = await Organization.findOne({ admin, name: organizationName });
+        if (!org) {
+            return res.status(404).json({ error: `Organization '${organizationName}' not found` });
+        }
+
+        if (replaceExisting) {
+            await User.updateMany(
+                { admin, organizationName, email: { $nin: selectedEmails } },
+                { $set: { favorite: false } }
+            );
+        }
+
+        if (selectedEmails.length > 0) {
+            await User.updateMany(
+                { admin, organizationName, email: { $in: selectedEmails } },
+                { $set: { favorite: true } }
+            );
+        }
+
+        const favorites = await User.find({ admin, organizationName, favorite: true })
+            .select("name email star text organizationName favorite createdAt");
+
+        res.status(200).json({
+            message: "Embed testimonials updated successfully",
+            organizationName,
+            selectedCount: favorites.length,
+            favorites
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message || "Failed to update embed testimonials" });
+    }
+});
+
+router.get("/api/agent-summary", async (req, res) => {
+    try {
+        const { admin, email, userId } = req.query;
+        if (!admin && !email && !userId) {
+            return res.status(400).json({ error: "Admin or email identifier is required" });
+        }
+
+        const [subscription, organizations, testimonials] = await Promise.all([
+            getAdminSubscription(email, admin, userId),
+            admin
+                ? Organization.find({ admin }).select("_id name title message createdAt").sort({ createdAt: -1 })
+                : Promise.resolve([]),
+            admin
+                ? User.find({ admin }).select("star organizationName favorite")
+                : Promise.resolve([])
+        ]);
+
+        const plan = getEffectivePlan(subscription);
+        const limits = PLAN_LIMITS[plan] || PLAN_LIMITS.Free;
+        const totalTestimonials = testimonials.length;
+        const avgRating = totalTestimonials > 0
+            ? Number((testimonials.reduce((acc, t) => acc + (t.star || 0), 0) / totalTestimonials).toFixed(2))
+            : 0;
+
+        res.status(200).json({
+            plan,
+            limits,
+            organizationCount: organizations.length,
+            totalTestimonials,
+            avgRating,
+            organizations
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message || "Failed to fetch agent summary" });
+    }
 });
 
 module.exports = router;
